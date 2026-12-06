@@ -41,5 +41,15 @@ write_clipboard() {
   fi
 }
 
-read_clipboard | zs -l "${LENS}" "$@" | write_clipboard
+INPUT="$(read_clipboard)"
+if [ -z "${INPUT}" ]; then
+  echo "Clipboard is empty; nothing changed." >&2
+  exit 1
+fi
+OUTPUT="$(printf '%s' "${INPUT}" | zs -l "${LENS}" "$@")"
+if [ -z "${OUTPUT}" ]; then
+  echo "ZeroShot returned empty output; original clipboard preserved." >&2
+  exit 1
+fi
+printf '%s' "${OUTPUT}" | write_clipboard
 echo "Clipboard rewritten via ZeroShot lens '${LENS}'." >&2
